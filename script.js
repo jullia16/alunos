@@ -1,7 +1,31 @@
+// Classe Aluno
+class Aluno {
+  constructor(nome, idade, curso, notaFinal) {
+    this.nome = nome;
+    this.idade = idade;
+    this.curso = curso;
+    this.notaFinal = parseFloat(notaFinal);
+  }
+
+  isAprovado() {
+    return this.notaFinal >= 7;
+  }
+
+  toString() {
+    return `${this.nome} (${this.curso}) - Nota: ${this.notaFinal}`;
+  }
+}
+
+// Código principal
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById('form-aluno');
   const tabela = document.getElementById('tabela-alunos').querySelector('tbody');
-  let alunos = JSON.parse(localStorage.getItem('alunos')) || [];
+
+  // Carrega os alunos do localStorage (recriando as instâncias da classe Aluno)
+  let alunos = (JSON.parse(localStorage.getItem('alunos')) || []).map(
+    a => new Aluno(a.nome, a.idade, a.curso, a.notaFinal)
+  );
+
   let editIndex = null;
 
   renderTabela();
@@ -12,17 +36,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const nome = document.getElementById('nome').value.trim();
     const idade = document.getElementById('idade').value;
     const curso = document.getElementById('curso').value;
-    const nota = document.getElementById('nota').value;
+    const notaFinal = document.getElementById('nota').value;
 
-    if (!nome || !idade || !nota) {
+    if (!nome || !idade || !notaFinal) {
       alert("Preencha todos os campos!");
       return;
     }
 
+    const novoAluno = new Aluno(nome, idade, curso, notaFinal);
+
     if (editIndex === null) {
-      alunos.push({ nome, idade, curso, nota });
+      alunos.push(novoAluno);
     } else {
-      alunos[editIndex] = { nome, idade, curso, nota };
+      alunos[editIndex] = novoAluno;
       editIndex = null;
     }
 
@@ -36,12 +62,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     alunos.forEach((aluno, index) => {
       const row = tabela.insertRow();
+
       row.insertCell(0).innerText = aluno.nome;
       row.insertCell(1).innerText = aluno.idade;
       row.insertCell(2).innerText = aluno.curso;
-      row.insertCell(3).innerText = aluno.nota;
+      row.insertCell(3).innerText = aluno.notaFinal;
+      row.insertCell(4).innerText = aluno.isAprovado() ? "Aprovado" : "Reprovado";
 
-      const acoes = row.insertCell(4);
+      const acoes = row.insertCell(5);
       acoes.innerHTML = `
         <button onclick="editarAluno(${index})">Editar</button>
         <button onclick="excluirAluno(${index})">Excluir</button>
@@ -54,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('nome').value = aluno.nome;
     document.getElementById('idade').value = aluno.idade;
     document.getElementById('curso').value = aluno.curso;
-    document.getElementById('nota').value = aluno.nota;
+    document.getElementById('nota').value = aluno.notaFinal;
     editIndex = index;
   };
 
@@ -67,6 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   function salvarNoLocalStorage() {
+    // salva apenas os dados simples, sem os métodos da classe
     localStorage.setItem('alunos', JSON.stringify(alunos));
   }
 });
